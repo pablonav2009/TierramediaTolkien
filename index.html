@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivo de la Tierra Media | Enciclopedia de J.R.R. Tolkien</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel para títulos épicos e Inter para lectura cómoda -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            300: '#fde047',
+                            400: '#d4af37',
+                            500: '#b8860b',
+                            600: '#996515',
+                            700: '#784c0c',
+                        },
+                        parchment: {
+                            100: '#f5f0e6',
+                            200: '#e8dcc4',
+                            800: '#2c241b',
+                            900: '#1c1610',
+                        },
+                        mordor: {
+                            950: '#0a0908',
+                            900: '#12100e',
+                            800: '#1a1714',
+                            700: '#26211c',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 20px rgba(212, 175, 55, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0908;
+            color: #e8dcc4;
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at 50% 0%, #1f1a14 0%, #0a0908 70%);
+            min-height: 100vh;
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #12100e; }
+        ::-webkit-scrollbar-thumb { background: #4a3b2c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b8860b; }
+        
+        /* Map Marker Pulse Animation */
+        @keyframes pulse-gold {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        .map-pin {
+            animation: pulse-gold 2.5s infinite;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .map-pin:hover {
+            transform: scale(1.3);
+            z-index: 30;
+        }
+        .tab-active {
+            border-bottom: 2px solid #d4af37;
+            color: #d4af37;
+            background: linear-gradient(to top, rgba(212, 175, 55, 0.12), transparent);
+        }
+        .glass-panel {
+            background: rgba(26, 23, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+        }
+        .book-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.2);
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-black">
+
+    <!-- Navbar Principal -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-gold-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo y Título -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center shadow-gold-glow text-black font-cinzel font-bold text-xl">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400 leading-tight">
+                            Archivo de la Tierra Media
+                        </h1>
+                        <p class="text-[11px] text-parchment-200/70 tracking-widest uppercase">
+                            El Legendarium Completo de J.R.R. Tolkien
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navegación por Solapas Principales -->
+                <nav class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto pb-1 md:pb-0">
+                    <button onclick="switchMainView('library')" id="nav-library" class="nav-btn tab-active px-3 sm:px-4 py-2 rounded-t-lg text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Biblioteca</span>
+                    </button>
+                    <button onclick="switchMainView('maps')" id="nav-maps" class="nav-btn text-parchment-200/70 hover:text-gold-400 px-3 sm:px-4 py-2 rounded-t-lg text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                        <i data-lucide="map" class="w-4 h-4"></i>
+                        <span>Atlas & Mapas</span>
+                    </button>
+                    <button onclick="switchMainView('timeline')" id="nav-timeline" class="nav-btn text-parchment-200/70 hover:text-gold-400 px-3 sm:px-4 py-2 rounded-t-lg text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                        <i data-lucide="hourglass" class="w-4 h-4"></i>
+                        <span>Cronología</span>
+                    </button>
+                    <button onclick="switchMainView('ai')" id="nav-ai" class="nav-btn text-parchment-200/70 hover:text-gold-400 px-3 sm:px-4 py-2 rounded-t-lg text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Oráculo IA</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ============================================== -->
+        <!-- VISTA 1: BIBLIOTECA COMPLETA (LIBROS & SOLAPAS) -->
+        <!-- ============================================== -->
+        <section id="view-library" class="space-y-6">
+            <!-- Hero Banner / Barra de Búsqueda y Filtros -->
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+                    <div>
+                        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-parchment-100">
+                            Obras del Legendarium
+                        </h2>
+                        <p class="text-sm text-parchment-200/75 mt-1 max-w-2xl">
+                            Explora cada libro, novela, anexo y ensayo de Tolkien. Selecciona cualquier obra para ver su <strong class="text-gold-400">reseña</strong>, <strong class="text-gold-400">resumen de la historia</strong> y sus <strong class="text-gold-400">adaptaciones cinematográficas</strong>.
+                        </p>
+                    </div>
+                    <!-- Buscador -->
+                    <div class="relative w-full lg:w-80">
+                        <i data-lucide="search" class="w-4 h-4 text-gold-400/70 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="book-search" oninput="filterBooks()" placeholder="Buscar libro, personaje o película..." class="w-full bg-mordor-900/90 border border-gold-500/30 rounded-xl pl-10 pr-4 py-2.5 text-sm text-parchment-100 placeholder-parchment-200/40 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+
+                <!-- Solapas de Categorías -->
+                <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-gold-500/15" id="category-tabs">
+                    <button onclick="setCategory('all')" class="cat-btn active bg-gold-500/20 text-gold-400 border border-gold-400/50 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+                        Todos (<span id="count-all">0</span>)
+                    </button>
+                    <button onclick="setCategory('principal')" class="cat-btn bg-mordor-800 text-parchment-200/80 border border-gold-500/20 hover:border-gold-400/50 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+                        Saga Principal (El Hobbit & ESDLA)
+                    </button>
+                    <button onclick="setCategory('cuentos')" class="cat-btn bg-mordor-800 text-parchment-200/80 border border-gold-500/20 hover:border-gold-400/50 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+                        Primera & Segunda Edad
+                    </button>
+                    <button onclick="setCategory('anexos')" class="cat-btn bg-mordor-800 text-parchment-200/80 border border-gold-500/20 hover:border-gold-400/50 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+                        Anexos, Historia & Complementarios
+                    </button>
+                    <button onclick="setCategory('peliculas')" class="cat-btn bg-mordor-800 text-parchment-200/80 border border-gold-500/20 hover:border-gold-400/50 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5">
+                        <i data-lucide="film" class="w-3.5 h-3.5"></i> Con Adaptación al Cine/TV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Libros -->
+            <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VISTA 2: ATLAS Y MAPAS DE LA TIERRA MEDIA      -->
+        <!-- ============================================== -->
+        <section id="view-maps" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-gold-400 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-6 h-6"></i>
+                            Atlas Interactivo de la Tierra Media
+                        </h2>
+                        <p class="text-sm text-parchment-200/75 mt-1">
+                            Haz clic en los marcadores dorados del mapa para explorar la historia, geografía y eventos clave de cada región.
+                        </p>
+                    </div>
+                    <!-- Selector de Mapa -->
+                    <div class="flex bg-mordor-900 p-1 rounded-xl border border-gold-500/20">
+                        <button onclick="switchMapLayer('third-age')" id="map-btn-3" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-500/20 text-gold-400 transition-all">
+                            Tercera Edad (ESDLA)
+                        </button>
+                        <button onclick="switchMapLayer('beleriand')" id="map-btn-1" class="px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-200/70 hover:text-gold-400 transition-all">
+                            Beleriand & Númenor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Mapa Interactivo -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Lienzo SVG del Mapa (Ocupa 2 columnas en Desktop) -->
+                    <div class="lg:col-span-2 bg-[#1c1610] rounded-2xl border-2 border-gold-600/40 relative overflow-hidden min-h-[420px] sm:min-h-[520px] shadow-inner flex items-center justify-center">
+                        
+                        <!-- Mapa SVG Tercera Edad -->
+                        <svg id="svg-map-third-age" viewBox="0 0 800 520" class="w-full h-full object-contain select-none">
+                            <!-- Fondo Pergamino Antiguo -->
+                            <defs>
+                                <radialGradient id="parchmentGrad" cx="50%" cy="50%" r="70%">
+                                    <stop offset="0%" stop-color="#2e2519"/>
+                                    <stop offset="100%" stop-color="#17120c"/>
+                                </radialGradient>
+                            </defs>
+                            <rect width="800" height="520" fill="url(#parchmentGrad)"/>
+                            
+                            <!-- Brújula Decorativa -->
+                            <g transform="translate(70, 440)" opacity="0.5" stroke="#d4af37" fill="none">
+                                <circle cx="0" cy="0" r="28" stroke-width="1"/>
+                                <path d="M 0 -36 L 6 -6 L 36 0 L 6 6 L 0 36 L -6 6 L -36 0 L -6 -6 Z" fill="#d4af37" fill-opacity="0.2"/>
+                                <text x="-4" y="-42" fill="#d4af37" font-size="10" font-family="Cinzel">N</text>
+                            </g>
+
+                            <!-- Costa del Mar de Belegaer (Oeste) -->
+                            <path d="M 0,0 L 140,0 Q 120,80 160,150 T 130,280 Q 110,360 190,420 T 150,520 L 0,520 Z" fill="#0d1b2a" stroke="#b8860b" stroke-width="1.5" stroke-opacity="0.6"/>
+                            <text x="35" y="260" fill="#4a6fa5" font-size="14" font-family="Cinzel" letter-spacing="3" transform="rotate(-90 35 260)" opacity="0.7">BELEGAER (EL GRAN MAR)</text>
+
+                            <!-- Montañas Nubladas (Misty Mountains) -->
+                            <path d="M 380,40 L 395,90 L 385,150 L 400,220 L 380,290 L 390,340" stroke="#8b7355" stroke-width="4" stroke-linecap="round" stroke-dasharray="6,8" fill="none"/>
+                            <text x="405" y="160" fill="#a89070" font-size="9" font-family="Cinzel" opacity="0.8">MONTAÑAS NUBLADAS</text>
+
+                            <!-- Montañas de Mordor (Ephel Dúath & Ered Lithui) -->
+                            <path d="M 580,320 L 720,320 L 720,440 L 580,440 L 580,320" stroke="#991b1b" stroke-width="5" stroke-linejoin="round" stroke-dasharray="8,6" fill="#2a1010" fill-opacity="0.4"/>
+                            <text x="615" y="385" fill="#ef4444" font-size="13" font-family="Cinzel" letter-spacing="2" opacity="0.8">MORDOR</text>
+
+                            <!-- Río Anduin -->
+                            <path d="M 430,80 Q 445,180 465,250 T 485,360 Q 460,420 430,480" stroke="#3b82f6" stroke-width="2.5" fill="none" opacity="0.6"/>
+                            <text x="462" y="300" fill="#60a5fa" font-size="8" font-family="Cinzel" opacity="0.7">Río Anduin</text>
+
+                            <!-- Bosque Negro (Mirkwood) -->
+                            <ellipse cx="520" cy="145" rx="55" ry="70" fill="#1a2e1a" fill-opacity="0.7" stroke="#2d4a2d" stroke-width="1"/>
+                            <text x="485" y="148" fill="#6b9a6b" font-size="9" font-family="Cinzel">BOSQUE NEGRO</text>
+
+                            <!-- Marcadores de Lugares (Clickables) -->
+                            <!-- La Comarca -->
+                            <g class="map-pin" onclick="selectLocation('comarca')" transform="translate(230, 155)">
+                                <circle r="8" fill="#22c55e" stroke="#fde047" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#e8dcc4" font-size="11" font-weight="bold" font-family="Cinzel">La Comarca</text>
+                            </g>
+                            <!-- Rivendel -->
+                            <g class="map-pin" onclick="selectLocation('rivendel')" transform="translate(365, 130)">
+                                <circle r="8" fill="#3b82f6" stroke="#fde047" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#e8dcc4" font-size="11" font-weight="bold" font-family="Cinzel">Rivendel</text>
+                            </g>
+                            <!-- Erebor (Montaña Solitaria) -->
+                            <g class="map-pin" onclick="selectLocation('erebor')" transform="translate(610, 95)">
+                                <circle r="8" fill="#eab308" stroke="#fff" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold" font-family="Cinzel">Erebor</text>
+                            </g>
+                            <!-- Moria -->
+                            <g class="map-pin" onclick="selectLocation('moria')" transform="translate(388, 225)">
+                                <circle r="7" fill="#94a3b8" stroke="#fde047" stroke-width="2"/>
+                                <text x="-38" y="4" fill="#e8dcc4" font-size="10" font-weight="bold" font-family="Cinzel">Moria</text>
+                            </g>
+                            <!-- Lothlórien -->
+                            <g class="map-pin" onclick="selectLocation('lothlorien')" transform="translate(430, 235)">
+                                <circle r="7" fill="#fde047" stroke="#b8860b" stroke-width="2"/>
+                                <text x="38" y="4" fill="#fde047" font-size="10" font-weight="bold" font-family="Cinzel">Lothlórien</text>
+                            </g>
+                            <!-- Isengard -->
+                            <g class="map-pin" onclick="selectLocation('isengard')" transform="translate(350, 315)">
+                                <circle r="7" fill="#64748b" stroke="#fde047" stroke-width="2"/>
+                                <text x="-40" y="4" fill="#e8dcc4" font-size="10" font-weight="bold" font-family="Cinzel">Isengard</text>
+                            </g>
+                            <!-- Rohan -->
+                            <g class="map-pin" onclick="selectLocation('rohan')" transform="translate(415, 340)">
+                                <circle r="8" fill="#16a34a" stroke="#fde047" stroke-width="2"/>
+                                <text y="22" text-anchor="middle" fill="#e8dcc4" font-size="11" font-weight="bold" font-family="Cinzel">Rohan (Edoras)</text>
+                            </g>
+                            <!-- Minas Tirith (Gondor) -->
+                            <g class="map-pin" onclick="selectLocation('gondor')" transform="translate(520, 390)">
+                                <circle r="9" fill="#f8fafc" stroke="#d4af37" stroke-width="2.5"/>
+                                <text y="22" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" font-family="Cinzel">Minas Tirith</text>
+                            </g>
+                            <!-- Monte del Destino -->
+                            <g class="map-pin" onclick="selectLocation('mordor')" transform="translate(650, 365)">
+                                <circle r="9" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="bold" font-family="Cinzel">Orodruin (Monte del Destino)</text>
+                            </g>
+                        </svg>
+
+                        <!-- Mapa SVG Beleriand & Númenor (Oculto por defecto) -->
+                        <svg id="svg-map-beleriand" viewBox="0 0 800 520" class="w-full h-full object-contain select-none hidden">
+                            <rect width="800" height="520" fill="#141820"/>
+                            <path d="M 100,100 Q 300,50 650,90 L 720,400 Q 450,450 200,380 Z" fill="#232018" stroke="#b8860b" stroke-width="2"/>
+                            <text x="400" y="250" text-anchor="middle" fill="#d4af37" font-size="22" font-family="Cinzel" opacity="0.25">TIERRAS DE BELERIAND (Primera Edad)</text>
+
+                            <!-- Estrella de Númenor en el Mar -->
+                            <g class="map-pin" onclick="selectLocation('numenor')" transform="translate(110, 420)">
+                                <polygon points="0,-18 5,-5 18,-5 8,4 11,17 0,9 -11,17 -8,4 -18,-5 -5,-5" fill="#d4af37" stroke="#fff" stroke-width="1"/>
+                                <text y="32" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold" font-family="Cinzel">Isla de Númenor</text>
+                            </g>
+                            <!-- Gondolin -->
+                            <g class="map-pin" onclick="selectLocation('gondolin')" transform="translate(420, 175)">
+                                <circle r="9" fill="#e2e8f0" stroke="#3b82f6" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" font-family="Cinzel">Gondolin (Ciudad Oculta)</text>
+                            </g>
+                            <!-- Angband -->
+                            <g class="map-pin" onclick="selectLocation('angband')" transform="translate(420, 95)">
+                                <circle r="9" fill="#991b1b" stroke="#fde047" stroke-width="2"/>
+                                <text y="-14" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold" font-family="Cinzel">Angband (Fortaleza de Morgoth)</text>
+                            </g>
+                            <!-- Doriath -->
+                            <g class="map-pin" onclick="selectLocation('doriath')" transform="translate(460, 290)">
+                                <circle r="8" fill="#10b981" stroke="#fde047" stroke-width="2"/>
+                                <text y="22" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="bold" font-family="Cinzel">Doriath (Reino de Thingol)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Panel de Información de la Región Seleccionada -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between border border-gold-500/30">
+                        <div id="location-info">
+                            <div class="flex items-center gap-2 text-gold-400 mb-2">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                <span class="text-xs uppercase tracking-widest font-semibold">Región Seleccionada</span>
+                            </div>
+                            <h3 id="loc-name" class="font-cinzel text-2xl font-bold text-parchment-100">La Comarca</h3>
+                            <p id="loc-subtitle" class="text-xs text-gold-400/80 mb-4">Hogar de los Hobbits • Eriador</p>
+                            <p id="loc-desc" class="text-sm text-parchment-200/85 leading-relaxed mb-4">
+                                Una tierra fértil y pacífica al noroeste de la Tierra Media, habitada por los Hobbits. Aquí comienza la aventura tanto de Bilbo Bolsón en "El Hobbit" como de Frodo Bolsón en "El Señor de los Anillos".
+                            </p>
+                            <div class="bg-mordor-900/80 rounded-xl p-3.5 border border-gold-500/15 space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-parchment-200/50">Habitantes principales:</span>
+                                    <span id="loc-inhabitants" class="text-parchment-100 font-medium">Hobbits</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-parchment-200/50">Capital / Punto Clave:</span>
+                                    <span id="loc-capital" class="text-parchment-100 font-medium">Bolsón Cerrado / Hobbiton</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-parchment-200/50">Libros asociados:</span>
+                                    <span id="loc-books" class="text-gold-400 font-medium text-right">El Hobbit, ESDLA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-gold-500/15">
+                            <p class="text-[11px] text-parchment-200/50 italic">
+                                Tip: Puedes cambiar entre la Tercera Edad y Beleriand usando los botones superiores del mapa.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VISTA 3: CRONOLOGÍA DE LAS EDADES DE ARDA      -->
+        <!-- ============================================== -->
+        <section id="view-timeline" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6">
+                <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-gold-400 mb-2">
+                    Cronología de las Edades de Arda
+                </h2>
+                <p class="text-sm text-parchment-200/75 mb-8">
+                    Un recorrido por la línea de tiempo de la creación del mundo hasta la partida de los Portadores del Anillo.
+                </p>
+
+                <div class="relative border-l-2 border-gold-500/40 ml-4 sm:ml-8 space-y-8 pb-4" id="timeline-container">
+                    <!-- Inyectado por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VISTA 4: ORÁCULO DE GANDALF (CONSULTOR IA)     -->
+        <!-- ============================================== -->
+        <section id="view-ai" class="hidden">
+            <div class="glass-panel rounded-2xl overflow-hidden flex flex-col h-[680px] border border-gold-500/30 shadow-gold-glow">
+                <!-- Header del Chat IA -->
+                <div class="bg-mordor-900/90 px-5 py-4 border-b border-gold-500/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gold-500/20 border border-gold-400 flex items-center justify-center text-gold-400">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-cinzel text-lg font-bold text-gold-400">El Oráculo de la Tierra Media</h2>
+                            <p class="text-xs text-parchment-200/60">Pregunta sobre lore, orden de lectura, personajes, elfos o películas</p>
+                        </div>
+                    </div>
+                    <button onclick="clearChat()" class="text-xs text-parchment-200/50 hover:text-gold-400 flex items-center gap-1 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Limpiar
+                    </button>
+                </div>
+
+                <!-- Mensajes -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4">
+                    <div class="flex gap-3 max-w-3xl">
+                        <div class="w-8 h-8 rounded-full bg-gold-500/20 flex-shrink-0 flex items-center justify-center text-gold-400 text-xs font-cinzel font-bold">IA</div>
+                        <div class="bg-mordor-800 border border-gold-500/20 rounded-2xl rounded-tl-none p-4 text-sm text-parchment-100 leading-relaxed">
+                            <p>¡Saludos, viajero! Soy el <strong>Oráculo de la Tierra Media</strong>, potenciado por Inteligencia Artificial.</p>
+                            <p class="mt-2 text-parchment-200/80">Puedes preguntarme cualquier cosa sobre la obra de J.R.R. Tolkien: ¿Qué libro leer después de <em>El Retorno del Rey</em>?, ¿Quién era Tom Bombadil?, diferencias entre los libros y las películas de Peter Jackson, o traducciones al élfico.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preguntas Rápidas -->
+                <div class="px-5 py-2 bg-mordor-900/60 border-t border-gold-500/10 flex gap-2 overflow-x-auto">
+                    <button onclick="quickAsk('¿En qué orden debo leer todos los libros de Tolkien?')" class="text-xs bg-mordor-800 hover:bg-gold-500/20 text-gold-400/90 border border-gold-500/25 rounded-full px-3 py-1 whitespace-nowrap transition-colors">
+                        ¿Orden de lectura ideal?
+                    </button>
+                    <button onclick="quickAsk('¿Cuál es la diferencia principal entre el libro de El Hobbit y la trilogía de películas?')" class="text-xs bg-mordor-800 hover:bg-gold-500/20 text-gold-400/90 border border-gold-500/25 rounded-full px-3 py-1 whitespace-nowrap transition-colors">
+                        Libro vs Películas (El Hobbit)
+                    </button>
+                    <button onclick="quickAsk('Explícame brevemente quiénes son los Valar y los Maiar')" class="text-xs bg-mordor-800 hover:bg-gold-500/20 text-gold-400/90 border border-gold-500/25 rounded-full px-3 py-1 whitespace-nowrap transition-colors">
+                        ¿Quiénes son los Valar y Maiar?
+                    </button>
+                    <button onclick="quickAsk('¿Qué es el Silmarillion y por qué es importante?')" class="text-xs bg-mordor-800 hover:bg-gold-500/20 text-gold-400/90 border border-gold-500/25 rounded-full px-3 py-1 whitespace-nowrap transition-colors">
+                        ¿Por qué leer El Silmarillion?
+                    </button>
+                </div>
+
+                <!-- Input del Chat -->
+                <form onsubmit="handleChatSubmit(event)" class="p-4 bg-mordor-900 border-t border-gold-500/20 flex gap-3">
+                    <input type="text" id="chat-input" placeholder="Escribe tu consulta sobre la Tierra Media..." class="flex-1 bg-mordor-800 border border-gold-500/30 rounded-xl px-4 py-2.5 text-sm text-parchment-100 focus:outline-none focus:border-gold-400 placeholder-parchment-200/40" required>
+                    <button type="submit" id="chat-send-btn" class="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-black font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-all shadow-gold-glow">
+                        <span>Consultar</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE DETALLE DEL LIBRO (Reseña, Resumen, Películas) -->
+    <div id="book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gold-500/40 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-mordor-800 hover:bg-gold-500/20 text-parchment-200 hover:text-gold-400 flex items-center justify-center transition-colors z-10">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="p-6 sm:p-8" id="modal-content">
+                <!-- Contenido inyectado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // BASE DE DATOS COMPLETA DEL LEGENDARIUM DE J.R.R. TOLKIEN
+        // ============================================================
+        const tolkienBooks = [
+            {
+                id: 'hobbit',
+                title: 'El Hobbit',
+                subtitle: 'Ida y Vuelta',
+                year: '1937',
+                era: 'Tercera Edad',
+                category: 'principal',
+                hasMovie: true,
+                movieInfo: 'Trilogía cinematográfica de Peter Jackson: Un viaje inesperado (2012), La desolación de Smaug (2013) y La batalla de los cinco ejércitos (2014). También película animada de Rankin/Bass (1977).',
+                review: 'Una obra maestra de la literatura fantástica con un tono más ligero, humorístico y aventurero que El Señor de los Anillos. Perfecta como puerta de entrada al universo de Tolkien, donde el crecimiento personal de un personaje común y corriente se convierte en el corazón de una gran epopeya.',
+                summary: 'Bilbo Bolsón, un hobbit hogareño y amante de la comodidad, es reclutado por el mago Gandalf y trece enanos liderados por Thorin Escudo de Roble. Su misión es viajar a través de la Tierra Media hasta la Montaña Solitaria (Erebor) para recuperar el tesoro y el reino robado por el terrible dragón Smaug. Durante el viaje, Bilbo encuentra por casualidad un anillo mágico en las cavernas de Gollum, cambiando para siempre el destino del mundo.',
+                tags: ['Aventura', 'Clásico', 'Tercera Edad']
+            },
+            {
+                id: 'fellowship',
+                title: 'La Comunidad del Anillo',
+                subtitle: 'El Señor de los Anillos - Libro I',
+                year: '1954',
+                era: 'Tercera Edad',
+                category: 'principal',
+                hasMovie: true,
+                movieInfo: 'Adaptada por Peter Jackson en "El Señor de los Anillos: La Comunidad del Anillo" (2001), ganadora de 4 premios Óscar.',
+                review: 'El inicio de la obra cumbre de la fantasía moderna. Tolkien construye una atmósfera inolvidable, pasando lentamente de la paz bucólica de La Comarca a la creciente sombra de Mordor. La riqueza de sus paisajes, canciones y mitología es inigualable.',
+                summary: 'Tras heredar el anillo mágico de su tío Bilbo, Frodo Bolsón descubre gracias a Gandalf que se trata del Anillo Único, forjado por el Señor Oscuro Sauron para dominar la Tierra Media. Para destruirlo, debe llevarlo a los fuegos del Monte del Destino en Mordor. En Rivendel se forma la Comunidad del Anillo (hobbits, hombres, un elfo, un enano y un mago), quienes emprenden un peligroso viaje a través de las minas de Moria y los bosques de Lothlórien.',
+                tags: ['Épica', 'Saga Principal', 'Tercera Edad']
+            },
+            {
+                id: 'twotowers',
+                title: 'Las Dos Torres',
+                subtitle: 'El Señor de los Anillos - Libro II',
+                year: '1954',
+                era: 'Tercera Edad',
+                category: 'principal',
+                hasMovie: true,
+                movieInfo: 'Adaptada por Peter Jackson en "El Señor de los Anillos: Las Dos Torres" (2002), ganadora de 2 premios Óscar.',
+                review: 'La historia gana en escala bélica, tensión y complejidad narrativa al dividir la trama en dos frentes paralelos. Destaca la inolvidable dualidad de Gollum/Sméagol y la imponente Batalla del Abismo de Helm.',
+                summary: 'Con la Comunidad disuelta, la historia sigue dos caminos: por un lado, Aragorn, Legolas y Gimli persiguen a los orcos que capturaron a Merry y Pippin, involucrándose en la guerra de Rohan contra el mago traidor Saruman; por otro lado, Frodo y Sam son guiados hacia las fronteras de Mordor por la retorcida criatura Gollum, cuya obsesión por recuperar el Anillo pone en peligro constante la misión.',
+                tags: ['Guerra', 'Saga Principal', 'Tercera Edad']
+            },
+            {
+                id: 'returnking',
+                title: 'El Retorno del Rey',
+                subtitle: 'El Señor de los Anillos - Libro III',
+                year: '1955',
+                era: 'Tercera Edad',
+                category: 'principal',
+                hasMovie: true,
+                movieInfo: 'Adaptada por Peter Jackson en "El Señor de los Anillos: El Retorno del Rey" (2003), ganadora de 11 premios Óscar (récord histórico empatado).',
+                review: 'Un cierre colosal y profundamente emotivo. Más allá de las batallas épicas, Tolkien nos recuerda el costo de la guerra y la melancolía de los tiempos que terminan. Su final agridulce en los Puertos Grises es una de las despedidas más bellas de la literatura.',
+                summary: 'La Guerra del Anillo alcanza su clímax con el asedio a Minas Tirith, la capital de Gondor. Aragorn asume finalmente su destino como el legítimo rey para unir a los Pueblos Libres y distraer a Sauron frente a la Puerta Negra. Mientras tanto, agotados física y espiritualmente, Frodo y Sam cruzan la árida tierra de Mordor hasta el cráter del Monte del Destino para cumplir su sacrificio final.',
+                tags: ['Clímax', 'Saga Principal', 'Tercera Edad']
+            },
+            {
+                id: 'apendices',
+                title: 'Apéndices de El Señor de los Anillos',
+                subtitle: 'Anexos Históricos, Lingüísticos y Genealógicos',
+                year: '1955',
+                era: 'Todas las Edades',
+                category: 'anexos',
+                hasMovie: true,
+                movieInfo: 'Gran parte de la trama de la serie de Amazon Prime "El Señor de los Anillos: Los Anillos de Poder" (2022–presente) está basada en los Apéndices A y B. También incluye la historia de Aragorn y Arwen vista en las películas de Peter Jackson.',
+                review: 'Lejos de ser simples notas al pie, los Apéndices son el verdadero esqueleto histórico de la Tierra Media. Sin ellos, el mundo de Tolkien no tendría esa sensación de profundidad real y milenaria.',
+                summary: 'Divididos en seis secciones (A a la F), incluyen: la historia de los reyes de Númenor, Gondor y Rohan; la conmovedora historia de amor de Aragorn y Arwen; el destino de los miembros de la Comunidad tras la guerra (como Sam, Legolas y Gimli); una cronología detallada de las Edades; árboles genealógicos; y guías de escritura (runas y tengwar) e idiomas élficos.',
+                tags: ['Anexo', 'Historia', 'Segunda Edad', 'Tercera Edad']
+            },
+            {
+                id: 'silmarillion',
+                title: 'El Silmarillion',
+                subtitle: 'Editado póstumamente por Christopher Tolkien',
+                year: '1977',
+                era: 'Días Antiguos / 1ª Edad',
+                category: 'cuentos',
+                hasMovie: false,
+                movieInfo: 'No posee adaptación cinematográfica oficial ni los derechos han sido vendidos para cine/TV.',
+                review: 'La "Biblia" de la Tierra Media. Su estilo es solemne, poético y mítico, más cercano a las epopeyas antiguas como la Ilíada o el Kalevala que a una novela moderna. Exigente al principio, pero absolutamente fascinante.',
+                summary: 'Narra la creación del universo (Eä) por parte de Eru Ilúvatar y los Ainur. Su relato central, "Quenta Silmarillion", cuenta la trágica historia de los Elfos en la Primera Edad y su guerra milenaria contra Morgoth (el primer Señor Oscuro, maestro de Sauron) por recuperar los Silmarils, tres joyas sagradas creadas por Fëanor. También incluye la caída de Númenor ("Akallabêth") y un resumen de los Anillos de Poder.',
+                tags: ['Mitología', 'Primera Edad', 'Imprescindible']
+            },
+            {
+                id: 'hurin',
+                title: 'Los Hijos de Húrin',
+                subtitle: 'Narn i Chîn Húrin',
+                year: '2007',
+                era: 'Primera Edad',
+                category: 'cuentos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación cinematográfica.',
+                review: 'La historia más oscura, trágica y adulta jamás escrita por Tolkien. Tiene el peso de una tragedia griega clásica, con un héroe valiente pero condenado por la soberbia y una maldición implacable.',
+                summary: 'Ambientada seis mil años antes de El Señor de los Anillos, narra la vida de Túrin Turambar y su hermana Nienor, hijos del guerrero humano Húrin, quien fue maldecido por el Señor Oscuro Morgoth. Perseguido por la desgracia, Túrin lucha valientemente contra orcos y contra el terrible dragón Glaurung, pero cada decisión que toma parece acercarlo más a un destino devastador.',
+                tags: ['Tragedia', 'Primera Edad', 'Novela']
+            },
+            {
+                id: 'unfinished',
+                title: 'Cuentos Inconclusos',
+                subtitle: 'De Númenor y la Tierra Media',
+                year: '1980',
+                era: '1ª, 2ª y 3ª Edad',
+                category: 'anexos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación directa, aunque aporta gran parte del contexto de fondo utilizado en los extras de "El Hobbit" (como la historia de los Istari/Magos y la Búsqueda de Erebor).',
+                review: 'El mejor libro puente para los fans que ya leyeron El Señor de los Anillos y El Silmarillion y quieren saberlo TODO sobre los detalles ocultos del mundo.',
+                summary: 'Una recopilación de ensayos y relatos no terminados que expanden momentos clave: la historia de los cinco Magos (Gandalf, Saruman, Radagast y los Magos Azules), la verdad sobre el origen de la misión de Gandalf en Erebor, el desastre de los Campos Gladios (cómo Isildur perdió el Anillo Único) y descripciones detalladas de la isla de Númenor y los palantíri.',
+                tags: ['Anexo', 'Ensayos', 'Lore Profundo']
+            },
+            {
+                id: 'beren',
+                title: 'Beren y Lúthien',
+                subtitle: 'Editado por Christopher Tolkien',
+                year: '2017',
+                era: 'Primera Edad',
+                category: 'cuentos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación cinematográfica.',
+                review: 'La historia de amor más importante y personal de Tolkien (en su lápida real están grabados los nombres "Beren" y "Lúthien" junto a los de él y su esposa Edith). El libro muestra cómo evolucionó el cuento a través de los años.',
+                summary: 'Un hombre mortal (Beren) se enamora de una princesa elfa inmortal (Lúthien). Para permitirles casarse, el padre de ella, el rey Thingol, impone una tarea imposible: robar un Silmaril directamente de la corona de hierro de Morgoth en su fortaleza de Angband. Con valentía, música y la ayuda del sabueso Huan, ambos desafían al mal absoluto.',
+                tags: ['Romance', 'Primera Edad', 'Evolución']
+            },
+            {
+                id: 'gondolin',
+                title: 'La Caída de Gondolin',
+                subtitle: 'Editado por Christopher Tolkien',
+                year: '2018',
+                era: 'Primera Edad',
+                category: 'cuentos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación cinematográfica.',
+                review: 'La primera historia de la Tierra Media que Tolkien escribió (mientras se recuperaba de la Primera Guerra Mundial en 1917). Presenta batallas monumentales con balrogs y dragones de fuego.',
+                summary: 'Narra el auge y la trágica destrucción de Gondolin, el más bello y oculto reino de los Elfos, traicionado desde adentro y asediado por los ejércitos de Morgoth. Contiene versiones tempranas y detalladas del heroico duelo entre Glorfindel y un Balrog.',
+                tags: ['Épica', 'Primera Edad', 'Batallas']
+            },
+            {
+                id: 'numenor',
+                title: 'La Caída de Númenor',
+                subtitle: 'Y otros cuentos de la Segunda Edad',
+                year: '2022',
+                era: 'Segunda Edad',
+                category: 'anexos',
+                hasMovie: true,
+                movieInfo: 'Publicado como libro complementario ideal para acompañar la serie de Amazon Prime "Los Anillos de Poder" (2022–presente), ya que reúne todo el material disperso de la Segunda Edad.',
+                review: 'Una recopilación sumamente cómoda y ordenada cronológicamente por Brian Sibley. Es la lectura definitiva si te fascina la Segunda Edad, la forja de los Anillos y el auge de Sauron.',
+                summary: 'Reúne en orden temporal todos los escritos de Tolkien sobre los 3.441 años de la Segunda Edad: la fundación de Númenor por Elros (hermano de Elrond), el engaño de Sauron bajo la forma de Annatar, la forja de los Anillos de Poder, la corrupción y hundimiento de Númenor y la Guerra de la Última Alianza.',
+                tags: ['Recopilación', 'Segunda Edad', 'Anexo']
+            },
+            {
+                id: 'history_me',
+                title: 'La Historia de la Tierra Media',
+                subtitle: 'Colección de 12 Volúmenes (1983–1996)',
+                year: '1983–1996',
+                era: 'Todas las Edades',
+                category: 'anexos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación.',
+                review: 'Solo para verdaderos eruditos y apasionados de Tolkien. Es un estudio filológico e histórico de cómo nació, cambió y evolucionó todo el Legendarium a lo largo de la vida del autor.',
+                summary: 'Compilada por Christopher Tolkien, incluye desde los "Cuentos Perdidos" hasta los borradores originales de "El Señor de los Anillos" y los "Anillos de Morgoth", donde Tolkien reflexiona sobre la metafísica, el alma de los elfos y la naturaleza del mal.',
+                tags: ['Enciclopédico', '12 Tomos', 'Avanzado']
+            },
+            {
+                id: 'nature_me',
+                title: 'La Naturaleza de la Tierra Media',
+                subtitle: 'Editado por Carl F. Hostetter',
+                year: '2021',
+                era: 'Todas las Edades',
+                category: 'anexos',
+                hasMovie: false,
+                movieInfo: 'Sin adaptación.',
+                review: 'Una joya tardía que revela la obsesión de Tolkien por la coherencia biológica, filosófica y geográfica de su mundo.',
+                summary: 'Ensayos inéditos sobre el envejecimiento y la inmortalidad de los elfos, la flora y fauna de Númenor, la reencarnación élfica, las matemáticas del tiempo en Arda y el funcionamiento de los dioses (Valar).',
+                tags: ['Filosofía', 'Lore', 'Anexo']
+            }
+        ];
+
+        // ============================================================
+        // DATOS DE LAS REGIONES DEL MAPA INTERACTIVO
+        // ============================================================
+        const mapLocations = {
+            comarca: {
+                name: 'La Comarca',
+                subtitle: 'Hogar de los Hobbits • Eriador',
+                desc: 'Una región verde, fértil y pacífica al noroeste de la Tierra Media. Sus habitantes aman la buena comida, la jardinería y la tranquilidad. Aquí residen Bilbo y Frodo Bolsón en Bolsón Cerrado (Hobbiton).',
+                inhabitants: 'Hobbits',
+                capital: 'Hobbiton / Cavada Grande',
+                books: 'El Hobbit, ESDLA'
+            },
+            rivendel: {
+                name: 'Rivendel (Imladris)',
+                subtitle: 'La Última Morada Acogedora • Valle Oculto',
+                desc: 'Refugio élfico fundado por Elrond en la Segunda Edad. Es un lugar de sabiduría, curación y paz donde se celebró el Concilio de Elrond que decidió el destino del Anillo Único.',
+                inhabitants: 'Elfos Noldor y Sindar',
+                capital: 'Casa de Elrond',
+                books: 'El Hobbit, ESDLA, Apéndices'
+            },
+            erebor: {
+                name: 'Erebor (La Montaña Solitaria)',
+                subtitle: 'Reino Bajo la Montaña • Rhovanion',
+                desc: 'Un colosal pico solitario que albergaba el reino enano más rico de la Tercera Edad, hasta que el dragón Smaug lo usurpó. Es el objetivo principal de la expedición en "El Hobbit".',
+                inhabitants: 'Enanos (y temporalmente Smaug)',
+                capital: 'Salones de Thrór',
+                books: 'El Hobbit, Apéndices'
+            },
+            moria: {
+                name: 'Moria (Khazad-dûm)',
+                subtitle: 'La Ciudad Subterránea de los Enanos',
+                desc: 'El mayor reino enano bajo las Montañas Nubladas, famoso por sus minas de mithril. Abandonado tras despertar a un antiguo Balrog de Morgoth ("El Daño de Durin"), donde Gandalf cae al abismo.',
+                inhabitants: 'Orcos, Trolls y el Balrog',
+                capital: 'Cámara de Mazarbul / Puente de Khazad-dûm',
+                books: 'La Comunidad del Anillo, Apéndices'
+            },
+            lothlorien: {
+                name: 'Lothlórien',
+                subtitle: 'El Bosque Dorado de los Elfos',
+                desc: 'Un reino mágico y atemporal gobernado por la Dama Galadriel y el Señor Celeborn. Sus árboles mallorn tienen hojas doradas y el poder del anillo Nenya protege la tierra de la corrupción de Sauron.',
+                inhabitants: 'Elfos Galadhrim',
+                capital: 'Caras Galadhon',
+                books: 'La Comunidad del Anillo, Apéndices'
+            },
+            isengard: {
+                name: 'Isengard (Orthanc)',
+                subtitle: 'Fortaleza de Saruman el Blanco',
+                desc: 'Un anillo de piedra negra que rodea la torre impenetrable de Orthanc. Antiguamente perteneció a Gondor, pero Saruman la convirtió en una fábrica de guerra donde creó a los Uruk-hai hasta ser destruida por los Ents.',
+                inhabitants: 'Saruman, Uruk-hai y Orcos',
+                capital: 'Torre de Orthanc',
+                books: 'La Comunidad del Anillo, Las Dos Torres'
+            },
+            rohan: {
+                name: 'Rohan',
+                subtitle: 'Tierra de los Señores de los Caballos',
+                desc: 'Extensas llanuras verdes habitadas por los Rohirrim, aliados leales de Gondor. Escenario de la épica Batalla del Abismo de Helm y de la célebre carga de la caballería en los Campos del Pelennor.',
+                inhabitants: 'Hombres (Rohirrim)',
+                capital: 'Edoras (Meduseld)',
+                books: 'Las Dos Torres, El Retorno del Rey'
+            },
+            gondor: {
+                name: 'Minas Tirith (Gondor)',
+                subtitle: 'La Ciudad Blanca de los Reyes',
+                desc: 'La imponente capital del gran reino de Gondor, construida en siete niveles alrededor de la montaña Mindolluin. Fue el bastión final de la humanidad contra el asedio de Sauron en la Guerra del Anillo.',
+                inhabitants: 'Hombres de Gondor (Dúnedain)',
+                capital: 'Ciudadela de Minas Tirith',
+                books: 'El Retorno del Rey, Apéndices'
+            },
+            mordor: {
+                name: 'Mordor & Monte del Destino',
+                subtitle: 'La Tierra Negra de Sauron',
+                desc: 'Un páramo volcánico rodeado de cadenas montañosas. Aquí se alza la torre oscura de Barad-dûr y el volcán Orodruin (Monte del Destino), el único lugar donde el Anillo Único fue forjado y podía ser destruido.',
+                inhabitants: 'Sauron, Nazgûl, Orcos y Trolls',
+                capital: 'Barad-dûr',
+                books: 'El Señor de los Anillos, El Silmarillion'
+            },
+            numenor: {
+                name: 'Isla de Númenor',
+                subtitle: 'La Atlántida de Tolkien • Segunda Edad',
+                desc: 'Una isla con forma de estrella otorgada por los Valar a los hombres leales tras la Primera Edad. Fue el reino humano más poderoso jamás creado hasta su hundimiento causado por la soberbia y el engaño de Sauron.',
+                inhabitants: 'Dúnedain (Númenóreanos)',
+                capital: 'Armenelos',
+                books: 'El Silmarillion, La Caída de Númenor, Apéndices'
+            },
+            gondolin: {
+                name: 'Gondolin',
+                subtitle: 'La Ciudad Oculta • Primera Edad',
+                desc: 'El más espléndido y secreto reino élfico de Beleriand, fundado por el rey Turgon. Rodeada de montañas circulares, resistió siglos hasta ser traicionada y destruida por los ejércitos de Morgoth.',
+                inhabitants: 'Elfos Noldor y Sindar',
+                capital: 'Torre del Rey',
+                books: 'La Caída de Gondolin, El Silmarillion'
+            },
+            angband: {
+                name: 'Angband',
+                subtitle: 'Fortaleza de Hierro de Morgoth',
+                desc: 'La colosal fortaleza subterránea del primer Señor Oscuro en el norte de la Tierra Media, custodiada por balrogs, dragones y legiones de orcos. Aquí tuvo lugar la misión de Beren y Lúthien.',
+                inhabitants: 'Morgoth, Sauron, Balrogs, Dragones',
+                capital: 'Thangorodrim',
+                books: 'El Silmarillion, Beren y Lúthien'
+            },
+            doriath: {
+                name: 'Doriath',
+                subtitle: 'El Reino Cercado de Thingol y Melian',
+                desc: 'Un bosque encantado protegido por la Cintura de Melian (una barrera mágica impenetrable). Hogar de la princesa Lúthien, cuya belleza y canción cautivaron al propio Morgoth.',
+                inhabitants: 'Elfos Sindar',
+                capital: 'Menegroth (Las Mil Cavernas)',
+                books: 'El Silmarillion, Beren y Lúthien'
+            }
+        };
+
+        // ============================================================
+        // DATOS DE LA CRONOLOGÍA DE ARDA
+        // ============================================================
+        const timelineEvents = [
+            { era: 'Años de los Árboles', title: 'Creación de Arda y los Silmarils', desc: 'Eru Ilúvatar crea el mundo a través de la música de los Ainur. Fëanor forja los tres Silmarils, que son robados por Morgoth.' },
+            { era: 'Primera Edad (1 – 590)', title: 'Las Guerras de Beleriand', desc: 'Elfos y Hombres luchan contra Morgoth. Tienen lugar las historias de Beren y Lúthien, los Hijos de Húrin y la Caída de Gondolin. Termina con la Guerra de la Cólera.' },
+            { era: 'Segunda Edad (1 – 3441)', title: 'Númenor y los Anillos de Poder', desc: 'Fundación de Númenor. Sauron engaña a los elfos y forja el Anillo Único (1600). Caída de Númenor (3319). Termina con la Última Alianza donde Isildur derrota a Sauron.' },
+            { era: 'Tercera Edad (Año 2941)', title: 'Aventura de El Hobbit', desc: 'Bilbo Bolsón viaja a Erebor con Gandalf y los enanos. Encuentra el Anillo Único en las cuevas de Gollum. Smaug es derrotado.' },
+            { era: 'Tercera Edad (Años 3018–3019)', title: 'La Guerra del Anillo', desc: 'Frodo y Sam destruyen el Anillo Único en el Monte del Destino. Aragorn es coronado Rey de Gondor y Arnor.' },
+            { era: 'Cuarta Edad (Año 1+)', title: 'El Dominio de los Hombres', desc: 'Los Elfos, Gandalf, Bilbo y Frodo parten desde los Puertos Grises hacia las Tierras Imperecederas. Comienza la era de la humanidad.' }
+        ];
+
+        // ============================================================
+        // ESTADO Y RENDERIZADO DE LA APLICACIÓN
+        // ============================================================
+        let currentCategory = 'all';
+
+        function initApp() {
+            lucide.createIcons();
+            document.getElementById('count-all').textContent = tolkienBooks.length;
+            renderBooks();
+            renderTimeline();
+        }
+
+        function switchMainView(viewName) {
+            const views = ['library', 'maps', 'timeline', 'ai'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${v}`);
+                btn.classList.remove('tab-active', 'text-gold-400');
+                btn.classList.add('text-parchment-200/70');
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-parchment-200/70');
+            lucide.createIcons();
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-gold-500/20', 'text-gold-400', 'border-gold-400/50');
+                btn.classList.add('bg-mordor-800', 'text-parchment-200/80', 'border-gold-500/20');
+            });
+            event.currentTarget.classList.remove('bg-mordor-800', 'text-parchment-200/80', 'border-gold-500/20');
+            event.currentTarget.classList.add('bg-gold-500/20', 'text-gold-400', 'border-gold-400/50');
+            filterBooks();
+        }
+
+        function filterBooks() {
+            const query = document.getElementById('book-search').value.toLowerCase();
+            renderBooks(query);
+        }
+
+        function renderBooks(searchQuery = '') {
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = '';
+
+            const filtered = tolkienBooks.filter(book => {
+                const matchCategory = 
+                    currentCategory === 'all' ? true :
+                    currentCategory === 'peliculas' ? book.hasMovie :
+                    book.category === currentCategory;
+
+                const matchSearch = 
+                    book.title.toLowerCase().includes(searchQuery) ||
+                    book.subtitle.toLowerCase().includes(searchQuery) ||
+                    book.summary.toLowerCase().includes(searchQuery) ||
+                    (book.movieInfo && book.movieInfo.toLowerCase().includes(searchQuery));
+
+                return matchCategory && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-parchment-200/60">
+                        <i data-lucide="book-x" class="w-10 h-10 mx-auto mb-3 opacity-50"></i>
+                        <p>No se encontraron libros con ese criterio.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card glass-panel rounded-2xl p-5 flex flex-col justify-between cursor-pointer border border-gold-500/20';
+                card.onclick = () => openBookModal(book.id);
+
+                const movieBadge = book.hasMovie 
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-900/50 text-red-300 border border-red-500/30"><i data-lucide="film" class="w-3 h-3"></i> Adaptación Film/TV</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-mordor-900 text-parchment-200/50 border border-parchment-200/10">Solo Libro</span>`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-cinzel text-gold-400 font-semibold">${book.era}</span>
+                            ${movieBadge}
+                        </div>
+                        <h3 class="font-cinzel text-lg font-bold text-parchment-100 leading-snug mb-1">
+                            ${book.title}
+                        </h3>
+                        <p class="text-xs text-parchment-200/60 mb-3">${book.subtitle} • <span class="text-gold-400/80">${book.year}</span></p>
+                        <p class="text-xs text-parchment-200/80 line-clamp-3 leading-relaxed mb-4">
+                            ${book.summary}
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gold-500/15 mt-auto">
+                        <div class="flex flex-wrap gap-1">
+                            ${book.tags.slice(0, 2).map(t => `<span class="text-[10px] bg-mordor-900 text-gold-400/80 px-2 py-0.5 rounded-md">${t}</span>`).join('')}
+                        </div>
+                        <span class="text-xs font-medium text-gold-400 flex items-center gap-1">
+                            Leer más <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openBookModal(id) {
+            const book = tolkienBooks.find(b => b.id === id);
+            if (!book) return;
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="text-xs font-cinzel bg-gold-500/20 text-gold-400 px-3 py-1 rounded-full border border-gold-400/30">${book.era}</span>
+                    <span class="text-xs bg-mordor-900 text-parchment-200/70 px-3 py-1 rounded-full">Publicado: ${book.year}</span>
+                </div>
+                <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-gold-400 mb-1">${book.title}</h2>
+                <p class="text-sm text-parchment-200/70 mb-6">${book.subtitle}</p>
+
+                <div class="space-y-5">
+                    <div class="bg-mordor-900/70 rounded-xl p-4 border border-gold-500/15">
+                        <h4 class="font-cinzel text-sm font-bold text-parchment-100 flex items-center gap-2 mb-2">
+                            <i data-lucide="star" class="w-4 h-4 text-gold-400"></i> Reseña y Valoración
+                        </h4>
+                        <p class="text-sm text-parchment-200/85 leading-relaxed">${book.review}</p>
+                    </div>
+
+                    <div class="bg-mordor-900/70 rounded-xl p-4 border border-gold-500/15">
+                        <h4 class="font-cinzel text-sm font-bold text-parchment-100 flex items-center gap-2 mb-2">
+                            <i data-lucide="scroll-text" class="w-4 h-4 text-gold-400"></i> Resumen: ¿Qué historia cuenta?
+                        </h4>
+                        <p class="text-sm text-parchment-200/85 leading-relaxed">${book.summary}</p>
+                    </div>
+
+                    <div class="${book.hasMovie ? 'bg-red-950/30 border-red-500/30' : 'bg-mordor-900/50 border-parchment-200/10'} rounded-xl p-4 border">
+                        <h4 class="font-cinzel text-sm font-bold ${book.hasMovie ? 'text-red-300' : 'text-parchment-200/70'} flex items-center gap-2 mb-2">
+                            <i data-lucide="film" class="w-4 h-4"></i> Relación con Películas y Series
+                        </h4>
+                        <p class="text-sm text-parchment-200/85 leading-relaxed">${book.movieInfo}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-gold-500/15">
+                    <button onclick="askAIAboutBook('${book.title}')" class="bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-400/40 px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i> Preguntar al Oráculo IA sobre este libro
+                    </button>
+                    <button onclick="closeModal()" class="bg-mordor-800 hover:bg-mordor-700 text-parchment-100 px-5 py-2 rounded-xl text-xs font-medium transition-colors">
+                        Cerrar
+                    </button>
+                </div>
+            `;
+
+            const modal = document.getElementById('book-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('book-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function askAIAboutBook(title) {
+            closeModal();
+            switchMainView('ai');
+            quickAsk(`Cuéntame un dato curioso o un secreto poco conocido sobre el libro "${title}" de Tolkien.`);
+        }
+
+        // ============================================================
+        // LÓGICA DEL MAPA INTERACTIVO
+        // ============================================================
+        function switchMapLayer(layer) {
+            const map3 = document.getElementById('svg-map-third-age');
+            const map1 = document.getElementById('svg-map-beleriand');
+            const btn3 = document.getElementById('map-btn-3');
+            const btn1 = document.getElementById('map-btn-1');
+
+            if (layer === 'third-age') {
+                map3.classList.remove('hidden');
+                map1.classList.add('hidden');
+                btn3.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-500/20 text-gold-400 transition-all';
+                btn1.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-200/70 hover:text-gold-400 transition-all';
+                selectLocation('comarca');
+            } else {
+                map3.classList.add('hidden');
+                map1.classList.remove('hidden');
+                btn1.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-500/20 text-gold-400 transition-all';
+                btn3.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-200/70 hover:text-gold-400 transition-all';
+                selectLocation('gondolin');
+            }
+        }
+
+        function selectLocation(key) {
+            const loc = mapLocations[key];
+            if (!loc) return;
+            document.getElementById('loc-name').textContent = loc.name;
+            document.getElementById('loc-subtitle').textContent = loc.subtitle;
+            document.getElementById('loc-desc').textContent = loc.desc;
+            document.getElementById('loc-inhabitants').textContent = loc.inhabitants;
+            document.getElementById('loc-capital').textContent = loc.capital;
+            document.getElementById('loc-books').textContent = loc.books;
+        }
+
+        // ============================================================
+        // RENDERIZADO DE LA CRONOLOGÍA
+        // ============================================================
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = timelineEvents.map(ev => `
+                <div class="relative pl-6 sm:pl-8">
+                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-gold-400 border-4 border-mordor-950 shadow-gold-glow"></div>
+                    <span class="text-xs font-cinzel text-gold-400 font-bold tracking-wider">${ev.era}</span>
+                    <h3 class="font-cinzel text-lg font-bold text-parchment-100 mt-0.5">${ev.title}</h3>
+                    <p class="text-sm text-parchment-200/80 mt-1 max-w-3xl leading-relaxed">${ev.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // INTEGRACIÓN CON GEMINI API (ORÁCULO IA)
+        // ============================================================
+        function appendMessage(role, text) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = role === 'user' ? 'flex gap-3 max-w-3xl ml-auto flex-row-reverse' : 'flex gap-3 max-w-3xl';
+
+            const formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-gold-400">$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full ${role === 'user' ? 'bg-mordor-700 text-parchment-100' : 'bg-gold-500/20 text-gold-400'} flex-shrink-0 flex items-center justify-center text-xs font-cinzel font-bold">
+                    ${role === 'user' ? 'Tú' : 'IA'}
+                </div>
+                <div class="${role === 'user' ? 'bg-gold-500/15 border-gold-400/30 rounded-tr-none' : 'bg-mordor-800 border-gold-500/20 rounded-tl-none'} border rounded-2xl p-4 text-sm text-parchment-100 leading-relaxed">
+                    ${formattedText}
+                </div>
+            `;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function quickAsk(prompt) {
+            document.getElementById('chat-input').value = prompt;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function clearChat() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = `
+                <div class="flex gap-3 max-w-3xl">
+                    <div class="w-8 h-8 rounded-full bg-gold-500/20 flex-shrink-0 flex items-center justify-center text-gold-400 text-xs font-cinzel font-bold">IA</div>
+                    <div class="bg-mordor-800 border border-gold-500/20 rounded-2xl rounded-tl-none p-4 text-sm text-parchment-100">
+                        El pergamino está limpio. ¿Qué deseas consultar sobre la Tierra Media?
+                    </div>
+                </div>
+            `;
+        }
+
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            input.value = '';
+            appendMessage('user', query);
+
+            const sendBtn = document.getElementById('chat-send-btn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>';
+            lucide.createIcons();
+
+            try {
+                const systemPrompt = "Eres el Oráculo de la Tierra Media, un erudito supremo del Legendarium de J.R.R. Tolkien. Responde en español con un tono sabio, amigable y muy detallado pero claro. Usa negritas para destacar nombres de libros, lugares o personajes.";
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: query }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Las sombras de Mordor han nublado mi visión momentáneamente. Por favor, intenta preguntar de nuevo.";
+                appendMessage('ai', text);
+            } catch (err) {
+                appendMessage('ai', "No se pudo conectar con los archivos de Rivendel en este momento. Verifica tu conexión e intenta nuevamente.");
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span>Consultar</span><i data-lucide="send" class="w-4 h-4"></i>';
+                lucide.createIcons();
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
